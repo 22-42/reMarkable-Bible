@@ -18,25 +18,25 @@ Rectangle {
     }
 
     // Nachrichtentypen (spiegeln backend/src/bible_backend.h)
-    property int REQ_LIST_MODULES: 1
-    property int REQ_SELECT_MODULE: 2
-    property int REQ_CHAPTER: 3
-    property int REQ_VERSE: 4
-    property int REQ_SEARCH: 5
-    property int REQ_ADD_BOOKMARK: 6
-    property int REQ_REMOVE_BOOKMARK: 7
-    property int REQ_LIST_BOOKMARKS: 8
-    property int REQ_ADD_NOTE: 9
-    property int REQ_REMOVE_NOTE: 10
-    property int REQ_LIST_NOTES: 11
-    property int MSG_MODULE_LIST: 101
-    property int MSG_BOOK_LIST: 102
-    property int MSG_CHAPTER: 103
-    property int MSG_VERSE: 104
-    property int MSG_SEARCH_RESULTS: 105
-    property int MSG_BOOKMARKS: 106
-    property int MSG_NOTES: 107
-    property int MSG_STATUS: 108
+    property int reqListModules: 1
+    property int reqSelectModule: 2
+    property int reqChapter: 3
+    property int reqVerse: 4
+    property int reqSearch: 5
+    property int reqAddBookmark: 6
+    property int reqRemoveBookmark: 7
+    property int reqListBookmarks: 8
+    property int reqAddNote: 9
+    property int reqRemoveNote: 10
+    property int reqListNotes: 11
+    property int msgModuleList: 101
+    property int msgBookList: 102
+    property int msgChapter: 103
+    property int msgVerse: 104
+    property int msgSearchResults: 105
+    property int msgBookmarks: 106
+    property int msgNotes: 107
+    property int msgStatus: 108
 
     // ---- Zustand ----
     property var modules: []        // [{file, name, identifier, language, books}]
@@ -106,13 +106,13 @@ Rectangle {
             if (modules[j].file === file) name = modules[j].name;
         }
         setPane(i, { module: file, moduleName: name, books: [], book: 0, chapter: 0, verses: [], selVerse: -1, pending: pending || null });
-        send(REQ_SELECT_MODULE, { module: file });
+        send(reqSelectModule, { module: file });
     }
 
     function requestChapter(i) {
         var p = panes[i];
         if (p.module === "" || p.book <= 0 || p.chapter <= 0) return;
-        send(REQ_CHAPTER, { module: p.module, book: p.book, chapter: p.chapter });
+        send(reqChapter, { module: p.module, book: p.book, chapter: p.chapter });
     }
 
     function navigateTo(i, module, book, chapter) {
@@ -170,32 +170,32 @@ Rectangle {
             case 100: // WELCOME
                 console.log("bible: backend welcome: " + contents);
                 break;
-            case MSG_MODULE_LIST:
+            case msgModuleList:
                 modules = msg.modules;
                 if (modules.length > 0 && panes[0].module === "") {
                     selectModuleForPane(0, modules[0].file, { book: 0, chapter: 0 });
                 }
                 break;
-            case MSG_BOOK_LIST:
+            case msgBookList:
                 onBookList(msg);
                 break;
-            case MSG_CHAPTER:
+            case msgChapter:
                 onChapter(msg);
                 break;
-            case MSG_VERSE:
+            case msgVerse:
                 console.log("bible: verse " + msg.bookName + " " + msg.chapter + "," + msg.verse + ": " + msg.text);
                 break;
-            case MSG_SEARCH_RESULTS:
+            case msgSearchResults:
                 searchResults = msg.results;
                 searchTruncated = msg.truncated;
                 break;
-            case MSG_BOOKMARKS:
+            case msgBookmarks:
                 bookmarks = msg.bookmarks;
                 break;
-            case MSG_NOTES:
+            case msgNotes:
                 notes = msg.notes;
                 break;
-            case MSG_STATUS:
+            case msgStatus:
                 statusMessage = msg.message;
                 statusTimer.restart();
                 break;
@@ -232,8 +232,8 @@ Rectangle {
                     { label: "Kapitel", action: function() { openChapterPicker() } },
                     { label: "Übersetzung", action: function() { modulePicker.visible = true } },
                     { label: "Suche", action: function() { searchQuery = ""; searchResults = []; searchPanel.visible = true; searchInput.focus = true } },
-                    { label: "Lesezeichen", action: function() { send(REQ_LIST_BOOKMARKS, {}); bookmarkPanel.visible = true } },
-                    { label: "Notizen", action: function() { send(REQ_LIST_NOTES, {}); notesPanel.visible = true } },
+                    { label: "Lesezeichen", action: function() { send(reqListBookmarks, {}); bookmarkPanel.visible = true } },
+                    { label: "Notizen", action: function() { send(reqListNotes, {}); notesPanel.visible = true } },
                     { label: root.splitMode ? "1 Fenster" : "2 Fenster", action: function() { toggleSplit() } }
                 ]
                 delegate: Rectangle {
@@ -444,9 +444,9 @@ Rectangle {
                         onClicked: {
                             var p = pane(root.activePane), n = p.selVerse;
                             if (root.isBookmarked(root.activePane, n)) {
-                                send(REQ_REMOVE_BOOKMARK, { module: p.module, book: p.book, chapter: p.chapter, verse: n });
+                                send(reqRemoveBookmark, { module: p.module, book: p.book, chapter: p.chapter, verse: n });
                             } else {
-                                send(REQ_ADD_BOOKMARK, { module: p.module, book: p.book, chapter: p.chapter, verse: n, label: root.verseReference(root.activePane, n) });
+                                send(reqAddBookmark, { module: p.module, book: p.book, chapter: p.chapter, verse: n, label: root.verseReference(root.activePane, n) });
                             }
                             verseMenu.visible = false;
                         }
@@ -527,7 +527,7 @@ Rectangle {
                             onClicked: {
                                 var p = pane(root.activePane), t = noteTarget;
                                 if (t && noteInput.text.length > 0) {
-                                    send(REQ_ADD_NOTE, { module: p.module, book: t.book, chapter: t.chapter, verse: t.verse, text: noteInput.text });
+                                    send(reqAddNote, { module: p.module, book: t.book, chapter: t.chapter, verse: t.verse, text: noteInput.text });
                                 }
                                 noteEditor.visible = false;
                             }
@@ -740,7 +740,7 @@ Rectangle {
                                     anchors.fill: parent
                                     onClicked: {
                                         mouse.accepted = true;
-                                        root.send(REQ_REMOVE_BOOKMARK, { module: modelData.module, book: modelData.book, chapter: modelData.chapter, verse: modelData.verse });
+                                        root.send(reqRemoveBookmark, { module: modelData.module, book: modelData.book, chapter: modelData.chapter, verse: modelData.verse });
                                     }
                                 }
                             }
@@ -805,7 +805,7 @@ Rectangle {
                                     anchors.fill: parent
                                     onClicked: {
                                         mouse.accepted = true;
-                                        root.send(REQ_REMOVE_NOTE, { id: modelData.id });
+                                        root.send(reqRemoveNote, { id: modelData.id });
                                     }
                                 }
                             }
@@ -852,7 +852,7 @@ Rectangle {
                         text: root.searchQuery
                         onTextChanged: root.searchQuery = text
                         onAccepted: {
-                            send(REQ_SEARCH, { module: pane(root.activePane).module, query: text, limit: 100 });
+                            send(reqSearch, { module: pane(root.activePane).module, query: text, limit: 100 });
                         }
                     }
                 }
