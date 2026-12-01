@@ -12,4 +12,4 @@ This is a students project ment to solidifying my C++ knowledge. Additionally I'
 
 - [x] **AI-Example**: example AppLoad app with a *QML frontend and a C++ backend* to understand the socket communication; based on the [Rust backend app](https://github.com/asivery/rm-appload/examples/appload/full) from Asiverys Appload AI cooked some fancy stuff I guess; including build scripts for PC-emulator, rM1/2 (armv7) and rMPP (aarch64); see [examples/appload-cpp-full/README.md](examples/appload-cpp-full/README.md) for details on apploads app architecture using C++
 - [ ] **Human-Example**:
-- [ ] **src**: will be populated with code of bible app; architecture: bible modules in Zefanija-XML format, C++ backend, QML frontend
+- [x] **src**: the bible app itself; architecture: bible modules in Zefania-XML format (loaded from the app's `modules/` folder), C++ backend, QML frontend; features: book/chapter/verse selection, translation selection, bookmarks, notes, search and splitscreen; see [src/README.md](src/README.md)

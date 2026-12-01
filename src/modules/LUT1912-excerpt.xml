@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMLBIBLE biblename="Lutherbibel 1912 (Auszug)" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="zef2014.xsd">
+  <INFORMATION>
+    <title>Lutherbibel 1912 (Auszug)</title>
+    <creator>Martin Luther</creator>
+    <subject>Die Heilige Schrift</subject>
+    <description>Demo-Modul für die reMarkable-Bibel-App: ein kurzer public-domain-Auszug aus der Lutherbibel 1912 (1. Mose 1 und Psalm 23). Vollständige Zefania-XML-Module können in den modules/-Ordner der App kopiert werden.</description>
+    <publisher>reMarkable-Bible</publisher>
+    <date>1912</date>
+    <type>Bible</type>
+    <format>Zefania XML Bible Markup Language</format>
+    <identifier>LUT1912</identifier>
+    <language>DEU</language>
+    <rights>Public Domain</rights>
+  </INFORMATION>
+  <BIBLEBOOK bnumber="1" bname="1. Mose" bsname="1Mos">
+    <CHAPTER cnumber="1">
+      <VERS vnumber="1">Am Anfang schuf Gott Himmel und Erde.</VERS>
+      <VERS vnumber="2">Und die Erde war wüst und leer, und es war finster auf der Tiefe; und der Geist Gottes schwebte auf dem Wasser.</VERS>
+      <VERS vnumber="3">Und Gott sprach: Es werde Licht! Und es ward Licht.</VERS>
+      <VERS vnumber="4">Und Gott sah, daß das Licht gut war. Da schied Gott das Licht von der Finsternis</VERS>
+      <VERS vnumber="5">und nannte das Licht Tag und die Finsternis Nacht. Da ward aus Abend und Morgen der erste Tag.</VERS>
+      <VERS vnumber="6">Und Gott sprach: Es werde eine Feste zwischen den Wassern, die da scheide zwischen den Wassern.</VERS>
+      <VERS vnumber="7">Und Gott machte die Feste und schied das Wasser unter der Feste von dem Wasser über der Feste. Und es ward also.</VERS>
+      <VERS vnumber="8">Und Gott nannte die Feste Himmel. Da ward aus Abend und Morgen der andere Tag.</VERS>
+      <VERS vnumber="9">Und Gott sprach: Es sammle sich das Wasser unter dem Himmel an einen Ort, daß man das Trockene sehe. Und es ward also.</VERS>
+      <VERS vnumber="10">Und Gott nannte das Trockene Erde, und die Sammlung der Wasser nannte er Meer. Und Gott sah, daß es gut war.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK bnumber="19" bname="Psalm" bsname="Ps">
+    <CHAPTER cnumber="23">
+      <VERS vnumber="1">Ein Psalm Davids. Der HERR ist mein Hirte, mir wird nichts mangeln.</VERS>
+      <VERS vnumber="2">Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.</VERS>
+      <VERS vnumber="3">Er erquicket meine Seele. Er führet mich auf rechter Straße um seines Namens willen.</VERS>
+      <VERS vnumber="4">Und ob ich schon wanderte im finstern Tal, fürchte ich kein Unglück; denn du bist bei mir, dein Stecken und Stab trösten mich.</VERS>
+      <VERS vnumber="5">Du bereitest vor mir einen Tisch im Angesicht meiner Feinde. Du salbest mein Haupt mit Öl und schenkest mir voll ein.</VERS>
+      <VERS vnumber="6">Gutes und Barmherzigkeit werden mir folgen mein Leben lang, und ich werde bleiben im Hause des HERRN immerdar.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+</XMLBIBLE>
