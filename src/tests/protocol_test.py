@@ -60,10 +60,17 @@ def main():
     check(os.path.isfile(binary), f"binary exists: {binary}")
 
     here = os.path.dirname(os.path.abspath(__file__))
-    modules_dir = os.path.abspath(args.modules or os.path.join(here, "..", "modules"))
-    check(os.path.isdir(modules_dir), f"modules dir exists: {modules_dir}")
+    demo_modules = os.path.abspath(args.modules or os.path.join(here, "..", "modules"))
+    check(os.path.isdir(demo_modules), f"modules dir exists: {demo_modules}")
 
     tmpdir = tempfile.mkdtemp(prefix="bible-test-")
+    # gestagtes Modulverzeichnis: Demo-Modul + Fixture im Stil von Schlachter 1951
+    # (BIBLEBOOK ohne bname/bsname, VERS mit DIV/NOTE-Annotation)
+    import shutil
+    modules_dir = os.path.join(tmpdir, "modules")
+    os.mkdir(modules_dir)
+    shutil.copy(os.path.join(demo_modules, "LUT1912-excerpt.xml"), modules_dir)
+    shutil.copy(os.path.join(here, "fixtures", "mini-noname.xml"), modules_dir)
     data_file = os.path.join(tmpdir, "bible-data.json")
     log_file = os.path.join(tmpdir, "backend.log")
     sock_path = args.socket or os.path.join(tmpdir, "test.sock")
@@ -209,6 +216,24 @@ def main():
     send_json(REQ_CHAPTER, {"book": 19, "chapter": 23})
     t, d = recv_json()
     check(t == MSG_CHAPTER and len(d["verses"]) == 6, "backend still responsive after unknown type")
+
+    # 11b) Modul ohne bname/bsname (Stil Schlachter 1951): kanonische Buchnamen
+    #      als Fallback; Noten-Markup darf nicht im Verstext landen
+    send_json(REQ_SELECT_MODULE, {"module": "mini-noname.xml"})
+    t, d = recv_json()
+    check(t == MSG_BOOK_LIST, f"SELECT mini-noname -> BOOK_LIST (type {t})")
+    names = {b["bnumber"]: b["bname"] for b in d["books"]}
+    check(names.get(1) == "1. Mose" and names.get(43) == "Johannes",
+          f"kanonische Buchnamen als Fallback: {names}")
+    t, d = recv_json()  # STATUS ok nach SELECT_MODULE
+    send_json(REQ_CHAPTER, {"module": "mini-noname.xml", "book": 1, "chapter": 1})
+    t, d = recv_json()
+    v2 = next(v for v in d["verses"] if v["n"] == 2)
+    check(t == MSG_CHAPTER and "Zahl unsicher" not in v2["t"] and "vierzig" in v2["t"]
+          and "Jahre alt" in v2["t"],
+          f"NOTE-Text nicht im Vers, Rest korrekt: {v2['t']!r}")
+    send_json(REQ_SELECT_MODULE, {"module": "LUT1912-excerpt.xml"})  # zurück fürs Shutdown
+    recv_json(); recv_json()
 
     # 12) closing the socket -> backend delivers TERMINATE to itself and exits 0
     conn.close()

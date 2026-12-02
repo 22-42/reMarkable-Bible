@@ -47,6 +47,40 @@ int toInt(const std::string& s, int def = 0) {
     return std::atoi(s.c_str());
 }
 
+// Kanonische Buchnamen nach bnumber (1-66). Viele Zefania-Module (z.B. Schlachter
+// 1951) liefern keine bname/bsname-Attribute — laut XSD sind sie optional.
+const char* kBookNamesDe[67] = {
+    "", "1. Mose", "2. Mose", "3. Mose", "4. Mose", "5. Mose", "Josua", "Richter", "Rut",
+    "1. Samuel", "2. Samuel", "1. Könige", "2. Könige", "1. Chronik", "2. Chronik", "Esra",
+    "Nehemia", "Esther", "Hiob", "Psalm", "Sprüche", "Prediger", "Hoheslied", "Jesaja",
+    "Jeremia", "Klagelieder", "Hesekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadja", "Jona",
+    "Micha", "Nahum", "Habakuk", "Zefanja", "Haggai", "Sacharja", "Maleachi", "Matthäus",
+    "Markus", "Lukas", "Johannes", "Apostelgeschichte", "Römer", "1. Korinther", "2. Korinther",
+    "Galater", "Epheser", "Philipper", "Kolosser", "1. Thessalonicher", "2. Thessalonicher",
+    "1. Timotheus", "2. Timotheus", "Titus", "Philemon", "Hebräer", "Jakobus", "1. Petrus",
+    "2. Petrus", "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Offenbarung"};
+
+const char* kBookNamesEn[67] = {
+    "", "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth",
+    "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra",
+    "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon",
+    "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos",
+    "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah",
+    "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians",
+    "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians",
+    "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon",
+    "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude",
+    "Revelation"};
+
+std::string fallbackBookName(int bnumber, const std::string& language) {
+    if (bnumber < 1 || bnumber > 66) return "";
+    const bool english = language.size() >= 3 &&
+                         (language[0] == 'E' || language[0] == 'e') &&
+                         (language[1] == 'N' || language[1] == 'n') &&
+                         (language[2] == 'G' || language[2] == 'g');
+    return english ? kBookNamesEn[bnumber] : kBookNamesDe[bnumber];
+}
+
 } // namespace
 
 const Chapter* Book::findChapter(int chapterNumber) const {
@@ -107,9 +141,13 @@ bool loadZefaniaModule(const std::string& path, Module& module, std::string* err
         Book book;
         book.number = toInt(bookNode.attr("bnumber"));
         book.name = bookNode.attr("bname");
-        book.shortName = bookNode.attr("bsname", book.name);
-        if (book.name.empty()) book.name = book.shortName;
-        if (book.shortName.empty()) book.shortName = book.name;
+        book.shortName = bookNode.attr("bsname");
+        if (book.name.empty() || book.shortName.empty()) {
+            // Modul ohne bname/bsname (z.B. Schlachter 1951) -> Kanonischer Name
+            const std::string fallback = fallbackBookName(book.number, module.language);
+            if (book.name.empty()) book.name = fallback;
+            if (book.shortName.empty()) book.shortName = fallback;
+        }
 
         for (const auto& chapterNode : bookNode.children) {
             if (chapterNode.name != "CHAPTER") continue;
@@ -120,6 +158,8 @@ bool loadZefaniaModule(const std::string& path, Module& module, std::string* err
                 if (verseNode.name != "VERS") continue;
                 Verse verse;
                 verse.number = toInt(verseNode.attr("vnumber"));
+                // xmlParse schließt NOTE/XREF/GR/GRAMMAR per skipText aus dem
+                // akkumulierten Text aus, daher ist verseNode.text schon korrekt
                 verse.text = collapseWhitespace(verseNode.text);
                 if (verse.number > 0) chapter.verses.push_back(std::move(verse));
             }

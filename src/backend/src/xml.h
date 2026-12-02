@@ -17,7 +17,7 @@ namespace bible {
 struct XmlNode {
     std::string name;
     std::map<std::string, std::string> attrs;
-    std::string text; // akkumulierter Zeichenketten-Inhalt (inkl. verschachtelter Elemente)
+    std::string text; // akkumulierter Zeichenketten-Inhalt in Dokumentreihenfolge
     std::vector<XmlNode> children;
 
     const XmlNode* child(const std::string& childName) const {
@@ -37,9 +37,17 @@ namespace detail {
 
 class XmlParser {
 public:
-    explicit XmlParser(const std::string& text) : s(text) {}
+    // skipText: Elementnamen, deren gesamter Unterbaum NICHT in den text des
+    // Elternknotens akkumuliert wird (z.B. NOTE/XREF in <VERS>), wohl aber als
+    // children erhalten bleibt.
+    explicit XmlParser(const std::string& text, std::vector<std::string> skipText = {})
+        : s(text), skipText(std::move(skipText)) {}
 
     bool parse(XmlNode& root, std::string* err) {
+        if (s.size() >= 3 && static_cast<unsigned char>(s[0]) == 0xEF &&
+            static_cast<unsigned char>(s[1]) == 0xBB && static_cast<unsigned char>(s[2]) == 0xBF) {
+            pos = 3; // UTF-8 BOM überspringen (z.B. Schlachter-1951-Module)
+        }
         skipMisc();
         if (!parseElement(root)) {
             if (err) *err = error.empty() ? "XML parse error at offset " + std::to_string(pos) : error;
@@ -55,8 +63,14 @@ public:
 
 private:
     const std::string& s;
+    std::vector<std::string> skipText;
     size_t pos = 0;
     std::string error;
+
+    bool isSkipped(const std::string& name) const {
+        for (const auto& sk : skipText) if (sk == name) return true;
+        return false;
+    }
 
     bool fail(const std::string& msg) {
         if (error.empty()) error = msg + " at offset " + std::to_string(pos);
@@ -226,7 +240,9 @@ private:
             if (s[pos] == '<') {
                 XmlNode childNode;
                 if (!parseElement(childNode)) return false;
-                node.text += childNode.text; // verschachtelten Text übernehmen
+                if (!isSkipped(childNode.name)) {
+                    node.text += childNode.text; // verschachtelten Text in Reihenfolge übernehmen
+                }
                 node.children.push_back(std::move(childNode));
                 continue;
             }
@@ -248,8 +264,9 @@ private:
 
 } // namespace detail
 
-inline bool xmlParse(const std::string& content, XmlNode& root, std::string* err = nullptr) {
-    detail::XmlParser p(content);
+inline bool xmlParse(const std::string& content, XmlNode& root, std::string* err = nullptr,
+                     const std::vector<std::string>& skipText = {"NOTE", "XREF", "GR", "GRAMMAR"}) {
+    detail::XmlParser p(content, skipText);
     return p.parse(root, err);
 }
 
