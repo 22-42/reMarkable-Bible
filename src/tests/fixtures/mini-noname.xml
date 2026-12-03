@@ -13,6 +13,11 @@
       <VERS vnumber="2">Er war <DIV>vierzig <NOTE type="x-studynote">Zahl unsicher</NOTE></DIV> Jahre alt.</VERS>
     </CHAPTER>
   </BIBLEBOOK>
+  <BIBLEBOOK bnumber="40">
+    <CHAPTER cnumber="1">
+      <VERS vnumber="1">Buch 40 Kapitel 1 (kein Kapitel 0 hier).</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
   <BIBLEBOOK bnumber="43">
     <CHAPTER cnumber="1">
       <VERS vnumber="1">Im Anfang war das Wort.</VERS>

@@ -175,6 +175,15 @@ bool loadZefaniaModule(const std::string& path, Module& module, std::string* err
     std::sort(module.books.begin(), module.books.end(),
               [](const Book& a, const Book& b) { return a.number < b.number; });
 
+    // NT-only-Module (z.B. Volxbibel NT) nummerieren oft 1-27 statt kanonisch
+    // 40-66. Nur bei komplettem NT (27 Bücher, lückenlos 1-27) auf kanonische
+    // bnumber verschieben, damit Referenzen (Lesezeichen/Notizen) zwischen
+    // NT-only- und Vollbibel-Modulen matchen. Teilmodule (z.B. 2 Bücher) bleiben unverändert.
+    if (module.books.size() == 27 && module.books.front().number == 1 &&
+        module.books.back().number == 27) {
+        for (auto& b : module.books) b.number += 39;
+    }
+
     if (module.books.empty()) {
         if (err) *err = path + ": no BIBLEBOOK elements found";
         return false;

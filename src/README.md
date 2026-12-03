@@ -17,7 +17,10 @@ im Backend — siehe `AI-Example/` für die Protokoll-Grundlagen).
 - **Notizen machen**: Vers antippen -> „Notiz“; Notiz-Editor, Liste mit Sprungfunktion
 - **Splitscreen**: „2 Fenster“ teilt den Bildschirm in zwei unabhängige Lese-Panes
 - **Volltextsuche** im aktuell geladenen Modul
-- Persistenz von Lesezeichen/Notizen in `bible-data.json` im App-Verzeichnis
+- Persistenz von Lesezeichen/Notizen in `bible-data.json` im App-Verzeichnis —
+  übersetzungsübergreifend, keyed nach `bnumber`/Kapitel/Vers (66-Buch- und
+  NT-only-Module mit bnumber 40-66 werden unterstützt); alte Dateien mit
+  Modul-Feld werden abwärtskompatibel eingelesen
 
 ## Verzeichnislayout
 

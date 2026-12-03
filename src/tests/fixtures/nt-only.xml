@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixture im Stil einer NT-only-Ausgabe mit bnumber 1-27 (statt kanonisch
+     40-66) plus Kapitel 0. 27 Bücher, damit die NT-only-Erkennung greift. -->
+<XMLBIBLE biblename="NT only (Beispiel)" version="2.0.1.18" status="v" type="x-bible">
+  <INFORMATION>
+    <title>NT only (Beispiel)</title>
+    <identifier>NTONLY</identifier>
+    <language>GER</language>
+  </INFORMATION>
+  <BIBLEBOOK bnumber="1" bname="Matthäus" bsname="Mt">
+    <CHAPTER cnumber="0">
+      <VERS vnumber="1">Einleitungsvers Kapitel 0.</VERS>
+    </CHAPTER>
+    <CHAPTER cnumber="1">
+      <VERS vnumber="1">Im Anfang ... NT-only Modul.</VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK bnumber="2" bname="Markus" bsname="Mk"><CHAPTER cnumber="1"><VERS vnumber="1">Mk 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="3" bname="Lukas" bsname="Lk"><CHAPTER cnumber="1"><VERS vnumber="1">Lk 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="4" bname="Johannes" bsname="Joh"><CHAPTER cnumber="1"><VERS vnumber="1">Joh 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="5" bname="Apostelgeschichte" bsname="Apg"><CHAPTER cnumber="1"><VERS vnumber="1">Apg 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="6" bname="Römer" bsname="Röm"><CHAPTER cnumber="1"><VERS vnumber="1">Röm 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="7" bname="1. Korinther" bsname="1Kor"><CHAPTER cnumber="1"><VERS vnumber="1">1Kor 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="8" bname="2. Korinther" bsname="2Kor"><CHAPTER cnumber="1"><VERS vnumber="1">2Kor 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="9" bname="Galater" bsname="Gal"><CHAPTER cnumber="1"><VERS vnumber="1">Gal 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="10" bname="Epheser" bsname="Eph"><CHAPTER cnumber="1"><VERS vnumber="1">Eph 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="11" bname="Philipper" bsname="Phil"><CHAPTER cnumber="1"><VERS vnumber="1">Phil 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="12" bname="Kolosser" bsname="Kol"><CHAPTER cnumber="1"><VERS vnumber="1">Kol 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="13" bname="1. Thessalonicher" bsname="1Thess"><CHAPTER cnumber="1"><VERS vnumber="1">1Thess 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="14" bname="2. Thessalonicher" bsname="2Thess"><CHAPTER cnumber="1"><VERS vnumber="1">2Thess 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="15" bname="1. Timotheus" bsname="1Tim"><CHAPTER cnumber="1"><VERS vnumber="1">1Tim 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="16" bname="2. Timotheus" bsname="2Tim"><CHAPTER cnumber="1"><VERS vnumber="1">2Tim 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="17" bname="Titus" bsname="Tit"><CHAPTER cnumber="1"><VERS vnumber="1">Tit 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="18" bname="Philemon" bsname="Phlm"><CHAPTER cnumber="1"><VERS vnumber="1">Phlm 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="19" bname="Hebräer" bsname="Hebr"><CHAPTER cnumber="1"><VERS vnumber="1">Hebr 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="20" bname="Jakobus" bsname="Jak"><CHAPTER cnumber="1"><VERS vnumber="1">Jak 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="21" bname="1. Petrus" bsname="1Petr"><CHAPTER cnumber="1"><VERS vnumber="1">1Petr 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="22" bname="2. Petrus" bsname="2Petr"><CHAPTER cnumber="1"><VERS vnumber="1">2Petr 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="23" bname="1. Johannes" bsname="1Joh"><CHAPTER cnumber="1"><VERS vnumber="1">1Joh 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="24" bname="2. Johannes" bsname="2Joh"><CHAPTER cnumber="1"><VERS vnumber="1">2Joh 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="25" bname="3. Johannes" bsname="3Joh"><CHAPTER cnumber="1"><VERS vnumber="1">3Joh 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="26" bname="Judas" bsname="Jud"><CHAPTER cnumber="1"><VERS vnumber="1">Jud 1,1</VERS></CHAPTER></BIBLEBOOK>
+  <BIBLEBOOK bnumber="27" bname="Offenbarung" bsname="Offb"><CHAPTER cnumber="1"><VERS vnumber="1">Offb 1,1</VERS></CHAPTER></BIBLEBOOK>
+</XMLBIBLE>

@@ -134,38 +134,35 @@ Rectangle {
         for (var i = 0; i < 2; ++i) {
             if (panes[i].module !== msg.module) continue;
             var p = panes[i];
-            var props = { books: msg.books, moduleName: msg.name };
-            var pending = p.pending;
-            if (pending) {
-                props.pending = null;
-                props.book = pending.book;
-                props.chapter = pending.chapter;
-                props.verses = [];
-                setPane(i, props);
-                requestChapter(i);
-            } else {
-                var found = false;
-                for (var j = 0; j < msg.books.length; ++j) {
-                    if (msg.books[j].bnumber === p.book) found = true;
-                }
-                if (!found && msg.books.length > 0) {
-                    props.book = msg.books[0].bnumber;
-                    props.chapter = 1;
-                    props.verses = [];
-                    setPane(i, props);
-                    requestChapter(i);
-                } else {
-                    setPane(i, props);
-                }
+            // Zielbuch: pending (falls gültig), sonst aktuelles Buch, sonst erstes Buch
+            var targetBook = 0, targetChapter = 1;
+            if (p.pending && p.pending.book > 0) {
+                targetBook = p.pending.book;
+                targetChapter = p.pending.chapter > 0 ? p.pending.chapter : 1;
+            } else if (p.book > 0) {
+                targetBook = p.book;
             }
+            var found = false;
+            for (var j = 0; j < msg.books.length; ++j) {
+                if (msg.books[j].bnumber === targetBook) found = true;
+            }
+            if (!found && msg.books.length > 0) {
+                targetBook = msg.books[0].bnumber;
+                targetChapter = 1;
+            }
+            // immer neu laden: keine Verse der vorherigen Übersetzung stehen lassen
+            setPane(i, { books: msg.books, moduleName: msg.name, pending: null,
+                         book: targetBook, chapter: targetChapter, verses: [], selVerse: -1 });
+            requestChapter(i);
         }
     }
 
     function onChapter(msg) {
+        // Backend clamped das Kapitel ggf. -> tatsächliches Kapitel übernehmen
         for (var i = 0; i < 2; ++i) {
             var p = panes[i];
-            if (p.module === msg.module && p.book === msg.book && p.chapter === msg.chapter) {
-                setPane(i, { verses: msg.verses, bookName: msg.bookName, selVerse: -1 });
+            if (p.module === msg.module && p.book === msg.book) {
+                setPane(i, { verses: msg.verses, bookName: msg.bookName, chapter: msg.chapter, selVerse: -1 });
             }
         }
     }
@@ -179,7 +176,9 @@ Rectangle {
             case msgModuleList:
                 modules = msg.modules;
                 if (modules.length > 0 && panes[0].module === "") {
-                    selectModuleForPane(0, modules[0].file, { book: 0, chapter: 0 });
+                    // erstes Modul automatisch wählen; pending=null -> onBookList
+                    // wählt erstes Buch, Kapitel 1 (book=0/chapter=0 wäre ungültig)
+                    selectModuleForPane(0, modules[0].file, null);
                 }
                 break;
             case msgBookList:

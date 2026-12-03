@@ -71,6 +71,7 @@ def main():
     os.mkdir(modules_dir)
     shutil.copy(os.path.join(demo_modules, "LUT1912-excerpt.xml"), modules_dir)
     shutil.copy(os.path.join(here, "fixtures", "mini-noname.xml"), modules_dir)
+    shutil.copy(os.path.join(here, "fixtures", "nt-only.xml"), modules_dir)
     data_file = os.path.join(tmpdir, "bible-data.json")
     log_file = os.path.join(tmpdir, "backend.log")
     sock_path = args.socket or os.path.join(tmpdir, "test.sock")
@@ -162,10 +163,15 @@ def main():
     check(t == MSG_VERSE and d["bookName"] == "Psalm" and "HERR ist mein Hirte" in d["text"],
           f"REQ_VERSE -> VERSE (type {t}: {d.get('text', '')[:40]!r})")
 
-    # 6) invalid chapter -> STATUS error, backend stays alive
+    # 6) zu hohes Kapitel wird auf das letzte vorhandene geclampt (kein Fehler),
+    #    unbekanntes Buch bleibt ein STATUS error
     send_json(REQ_CHAPTER, {"book": 1, "chapter": 99})
     t, d = recv_json()
-    check(t == MSG_STATUS and d["level"] == "error", f"invalid chapter -> STATUS error (type {t})")
+    check(t == MSG_CHAPTER and d["chapter"] == 1 and len(d["verses"]) == 10,
+          f"chapter 99 -> geclampt auf 1 (type {t}, chapter {d.get('chapter')})")
+    send_json(REQ_CHAPTER, {"book": 99, "chapter": 1})
+    t, d = recv_json()
+    check(t == MSG_STATUS and d["level"] == "error", f"unbekanntes Buch -> STATUS error (type {t})")
 
     # 7) search -> SEARCH_RESULTS (105)
     send_json(REQ_SEARCH, {"query": "hirte"})
@@ -253,6 +259,32 @@ def main():
           and "Jahre alt" in v2["t"],
           f"NOTE-Text nicht im Vers, Rest korrekt: {v2['t']!r}")
     send_json(REQ_SELECT_MODULE, {"module": "LUT1912-excerpt.xml"})  # zurück fürs Shutdown
+    recv_json(); recv_json()
+
+    # 11c) NT-only-Modul (bnumber 1-27) wird kanonisch auf 40-66 normalisiert,
+    #      Kapitel wird weich geclampt, Lesezeichen mit Kapitel 0 ist erlaubt
+    send_json(REQ_SELECT_MODULE, {"module": "nt-only.xml"})
+    t, d = recv_json(); recv_json()  # BOOK_LIST + STATUS
+    bn = {b["bnumber"]: b["bname"] for b in d["books"]}
+    check(len(bn) == 27 and bn.get(40) == "Matthäus" and bn.get(66) == "Offenbarung",
+          f"NT-only bnumber normalisiert auf 40-66: {bn.get(40)}..{bn.get(66)} ({len(bn)} Bücher)")
+    send_json(REQ_CHAPTER, {"module": "nt-only.xml", "book": 40, "chapter": 99})
+    t, d = recv_json()
+    check(t == MSG_CHAPTER and d["chapter"] == 1 and d["bookName"] == "Matthäus",
+          f"Kapitel 99 wird auf letztes vorhandene geclampt (chapter={d.get('chapter')})")
+    send_json(REQ_ADD_BOOKMARK, {"book": 40, "chapter": 0, "verse": 1})
+    t, d = recv_json()
+    check(t == MSG_BOOKMARKS and d["bookmarks"] and d["bookmarks"][-1]["bookName"] == "Matthäus"
+          and d["bookmarks"][-1]["chapter"] == 0,
+          f"Lesezeichen mit Kapitel 0 erlaubt: {d['bookmarks'][-1] if d.get('bookmarks') else None}")
+    # gleiches Lesezeichen in einem Modul ohne Kapitel 0 öffnen -> Clamping
+    send_json(REQ_SELECT_MODULE, {"module": "mini-noname.xml"})
+    recv_json(); recv_json()
+    send_json(REQ_CHAPTER, {"module": "mini-noname.xml", "book": 40, "chapter": 0})
+    t, d = recv_json()
+    check(t == MSG_CHAPTER and d["chapter"] == 1 and d["bookName"] == "Matthäus" and len(d["verses"]) == 1,
+          f"cross-translation: Kapitel 0 in mini-noname -> geclampt auf 1 (chapter={d.get('chapter')}, book={d.get('bookName')})")
+    send_json(REQ_SELECT_MODULE, {"module": "LUT1912-excerpt.xml"})
     recv_json(); recv_json()
 
     # 12) closing the socket -> backend delivers TERMINATE to itself and exits 0

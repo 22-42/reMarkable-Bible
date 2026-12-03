@@ -309,11 +309,21 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
                 break;
             }
             const int book = p.find("book") ? p.find("book")->asInt() : 0;
-            const int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
-            if (!m->findBook(book) || !m->findBook(book)->findChapter(chapter)) {
-                replyStatus(replier, false, "Kapitel nicht gefunden: Buch " + std::to_string(book) +
-                                              ", Kapitel " + std::to_string(chapter));
+            int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
+            const Book* bookPtr = m->findBook(book);
+            if (!bookPtr) {
+                replyStatus(replier, false, "Buch nicht gefunden: " + std::to_string(book));
                 break;
+            }
+            // Kapitel weich auf vorhandene clampen (z.B. Kapitel 0 aus einem
+            // NT-only-Modul existiert in der Vollbibel nicht)
+            if (bookPtr->chapters.empty()) {
+                replyStatus(replier, false, "Buch hat keine Kapitel: " + bookPtr->name);
+                break;
+            }
+            if (!bookPtr->findChapter(chapter)) {
+                if (chapter < bookPtr->chapters.front().number) chapter = bookPtr->chapters.front().number;
+                else chapter = bookPtr->chapters.back().number;
             }
             reply(replier, MSG_CHAPTER, chapterJson(*m, book, chapter));
             break;
@@ -329,11 +339,30 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
                 break;
             }
             const int book = p.find("book") ? p.find("book")->asInt() : 0;
-            const int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
-            const int verse = p.find("verse") ? p.find("verse")->asInt() : 0;
-            if (!m->findBook(book) || !m->findBook(book)->findVerse(chapter, verse)) {
-                replyStatus(replier, false, "Vers nicht gefunden");
+            int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
+            int verse = p.find("verse") ? p.find("verse")->asInt() : 0;
+            const Book* bookPtr = m->findBook(book);
+            if (!bookPtr) {
+                replyStatus(replier, false, "Buch nicht gefunden: " + std::to_string(book));
                 break;
+            }
+            if (bookPtr->chapters.empty()) {
+                replyStatus(replier, false, "Buch hat keine Kapitel: " + bookPtr->name);
+                break;
+            }
+            if (!bookPtr->findChapter(chapter)) {
+                if (chapter < bookPtr->chapters.front().number) chapter = bookPtr->chapters.front().number;
+                else chapter = bookPtr->chapters.back().number;
+            }
+            const Chapter* chPtr = bookPtr->findChapter(chapter);
+            bool verseExists = false;
+            for (const auto& v : chPtr->verses) {
+                if (v.number == verse) { verseExists = true; break; }
+            }
+            if (!chPtr->verses.empty() && !verseExists) {
+                // Vers weich clampen
+                if (verse < chPtr->verses.front().number) verse = chPtr->verses.front().number;
+                else verse = chPtr->verses.back().number;
             }
             reply(replier, MSG_VERSE, verseJson(*m, book, chapter, verse));
             break;
@@ -400,7 +429,7 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
             const int book = p.find("book") ? p.find("book")->asInt() : 0;
             const int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
             const int verse = p.find("verse") ? p.find("verse")->asInt() : 0;
-            if (message.msg_type != REQ_LIST_BOOKMARKS && (!m || book <= 0 || chapter <= 0 || verse <= 0)) {
+            if (message.msg_type != REQ_LIST_BOOKMARKS && (!m || book < 1 || chapter < 0 || verse < 1)) {
                 replyStatus(replier, false, "ungültige Versangabe für Lesezeichen");
                 break;
             }
@@ -441,7 +470,7 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
             const int book = p.find("book") ? p.find("book")->asInt() : 0;
             const int chapter = p.find("chapter") ? p.find("chapter")->asInt() : 0;
             const int verse = p.find("verse") ? p.find("verse")->asInt() : 0;
-            if (message.msg_type == REQ_ADD_NOTE && (!m || book <= 0 || chapter <= 0 || verse <= 0)) {
+            if (message.msg_type == REQ_ADD_NOTE && (!m || book < 1 || chapter < 0 || verse < 1)) {
                 replyStatus(replier, false, "ungültige Versangabe für Notiz");
                 break;
             }
