@@ -1,0 +1,6 @@
+output/
+output-rm/
+output-rmpp/
+backend/entry
+backend.log
+bible-data.json

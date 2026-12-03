@@ -1,0 +1,8 @@
+{
+    "name": "reMarkable Bible",
+    "loadsBackend": true,
+    "entry": "/ui/main.qml",
+    "id": "remarkable-bible",
+    "supportsScaling": false,
+    "canHaveMultipleFrontends": true
+}
