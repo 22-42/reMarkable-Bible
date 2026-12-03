@@ -175,16 +175,36 @@ def main():
           f"search 'hirte' -> 1 hit in Psalm 23 (type {t})")
 
     # 8) bookmarks: add -> BOOKMARKS (106), list, remove
+    #    übersetzungsübergreifend: kein Modul in der Identität, bnumber-basiert
     send_json(REQ_ADD_BOOKMARK, {"book": 19, "chapter": 23, "verse": 1, "label": "Lieblingsvers"})
     t, d = recv_json()
     check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 1 and
-          d["bookmarks"][0]["label"] == "Lieblingsvers" and d["bookmarks"][0]["bookName"] == "Psalm",
-          f"ADD_BOOKMARK -> BOOKMARKS (type {t})")
+          d["bookmarks"][0]["label"] == "Lieblingsvers" and d["bookmarks"][0]["bookName"] == "Psalm" and
+          "module" not in d["bookmarks"][0],
+          f"ADD_BOOKMARK -> BOOKMARKS, ohne Modul-Feld (type {t})")
     check(os.path.isfile(data_file), "data file written after bookmark add")
+    # 8b) Lesezeichen überlebt Übersetzungswechsel (anderes Modul auswählen)
+    send_json(REQ_SELECT_MODULE, {"module": "mini-noname.xml"})
+    recv_json(); recv_json()  # BOOK_LIST + STATUS
     send_msg(REQ_LIST_BOOKMARKS)
     t, d = recv_json()
-    check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 1, "LIST_BOOKMARKS -> 1 bookmark")
+    check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 1 and d["bookmarks"][0]["book"] == 19,
+          "Lesezeichen ist übersetzungsübergreifend sichtbar")
+    # 8c) Buchname per kanonischer Tabelle, wenn Modul keinen Namen liefert
+    send_json(REQ_ADD_BOOKMARK, {"book": 43, "chapter": 1, "verse": 1})
+    t, d = recv_json()
+    check(len(d["bookmarks"]) == 2 and d["bookmarks"][1]["bookName"] == "Johannes",
+          f"Buchname via Fallback-Tabelle: {d['bookmarks'][1].get('bookName')}")
+    send_json(REQ_SELECT_MODULE, {"module": "LUT1912-excerpt.xml"})
+    recv_json(); recv_json()
+    send_msg(REQ_LIST_BOOKMARKS)
+    t, d = recv_json()
+    check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 2, "LIST_BOOKMARKS -> 2 bookmarks")
     send_json(REQ_REMOVE_BOOKMARK, {"book": 19, "chapter": 23, "verse": 1})
+    t, d = recv_json()
+    check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 1 and d["bookmarks"][0]["book"] == 43,
+          "REMOVE_BOOKMARK entfernt nur die gewählte Stelle")
+    send_json(REQ_REMOVE_BOOKMARK, {"book": 43, "chapter": 1, "verse": 1})
     t, d = recv_json()
     check(t == MSG_BOOKMARKS and len(d["bookmarks"]) == 0, "REMOVE_BOOKMARK -> empty list")
 

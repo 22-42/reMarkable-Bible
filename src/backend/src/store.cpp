@@ -27,7 +27,7 @@ bool Store::load() {
         if (bms->isArray()) {
             for (const auto& v : bms->arrayValue) {
                 Bookmark bm;
-                bm.module = v.find("module") ? v.find("module")->asString() : "";
+                // altes Format mit "module"-Feld: wird ignoriert (abwärtskompatibel)
                 bm.bookName = v.find("bookName") ? v.find("bookName")->asString() : "";
                 bm.book = v.find("book") ? v.find("book")->asInt() : 0;
                 bm.chapter = v.find("chapter") ? v.find("chapter")->asInt() : 0;
@@ -43,7 +43,6 @@ bool Store::load() {
             for (const auto& v : ns->arrayValue) {
                 Note n;
                 n.id = v.find("id") ? static_cast<int64_t>(v.find("id")->asNumber()) : 0;
-                n.module = v.find("module") ? v.find("module")->asString() : "";
                 n.bookName = v.find("bookName") ? v.find("bookName")->asString() : "";
                 n.book = v.find("book") ? v.find("book")->asInt() : 0;
                 n.chapter = v.find("chapter") ? v.find("chapter")->asInt() : 0;
@@ -64,7 +63,6 @@ bool Store::save() const {
     JsonValue bms = JsonValue::makeArray();
     for (const auto& bm : bookmarks_) {
         JsonValue v = JsonValue::makeObject();
-        v["module"] = JsonValue::makeString(bm.module);
         v["bookName"] = JsonValue::makeString(bm.bookName);
         v["book"] = JsonValue::makeInt(bm.book);
         v["chapter"] = JsonValue::makeInt(bm.chapter);
@@ -79,7 +77,6 @@ bool Store::save() const {
     for (const auto& n : notes_) {
         JsonValue v = JsonValue::makeObject();
         v["id"] = JsonValue::makeInt(n.id);
-        v["module"] = JsonValue::makeString(n.module);
         v["bookName"] = JsonValue::makeString(n.bookName);
         v["book"] = JsonValue::makeInt(n.book);
         v["chapter"] = JsonValue::makeInt(n.chapter);
@@ -100,17 +97,17 @@ bool Store::save() const {
 }
 
 void Store::addBookmark(const Bookmark& bm) {
-    // Duplikate (gleiche Stelle) ersetzen
-    removeBookmark(bm.module, bm.book, bm.chapter, bm.verse);
+    // Duplikate (gleiche Stelle, übersetzungsübergreifend) ersetzen
+    removeBookmark(bm.book, bm.chapter, bm.verse);
     bookmarks_.push_back(bm);
 }
 
-bool Store::removeBookmark(const std::string& module, int book, int chapter, int verse) {
+bool Store::removeBookmark(int book, int chapter, int verse) {
     const auto oldSize = bookmarks_.size();
     bookmarks_.erase(std::remove_if(bookmarks_.begin(), bookmarks_.end(),
                                     [&](const Bookmark& bm) {
-                                        return bm.module == module && bm.book == book &&
-                                               bm.chapter == chapter && bm.verse == verse;
+                                        return bm.book == book && bm.chapter == chapter &&
+                                               bm.verse == verse;
                                     }),
                      bookmarks_.end());
     return bookmarks_.size() != oldSize;

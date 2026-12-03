@@ -50,4 +50,9 @@ bool loadZefaniaModule(const std::string& path, Module& module, std::string* err
 // Listet alle *.xml-Dateien in einem Verzeichnis (nur Dateinamen, sortiert).
 std::vector<std::string> listModuleFiles(const std::string& dir);
 
+// Kanonischer Buchname nach bnumber (1-66). language "ENG*" -> englisch,
+// sonst deutsch. Für Module ohne bname/bsname (z.B. Schlachter 1951) und für
+// übersetzungsübergreifende Referenzen (Lesezeichen/Notizen).
+std::string canonicalBookName(int bnumber, const std::string& language = "");
+
 } // namespace bible

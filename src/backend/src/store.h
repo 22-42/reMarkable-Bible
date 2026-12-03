@@ -9,9 +9,11 @@
 
 namespace bible {
 
+// Lesezeichen und Notizen sind übersetzungsübergreifend: sie werden nur nach
+// (book, chapter, verse) keyed — die bnumber ist in Zefania-Modulen stabil
+// (66 Bücher: 1-66, NT-only-Module: 40-66). bookName dient nur der Anzeige.
 struct Bookmark {
-    std::string module;    // Dateiname des Moduls, z.B. "LUT1912.xml"
-    std::string bookName;  // zwischengespeicherter Buchname
+    std::string bookName;
     int book = 0;
     int chapter = 0;
     int verse = 0;
@@ -21,7 +23,6 @@ struct Bookmark {
 
 struct Note {
     int64_t id = 0;
-    std::string module;
     std::string bookName;
     int book = 0;
     int chapter = 0;
@@ -40,7 +41,7 @@ public:
 
     const std::vector<Bookmark>& bookmarks() const { return bookmarks_; }
     void addBookmark(const Bookmark& bm);
-    bool removeBookmark(const std::string& module, int book, int chapter, int verse);
+    bool removeBookmark(int book, int chapter, int verse);
 
     const std::vector<Note>& notes() const { return notes_; }
     int64_t addNote(Note note); // vergibt die id, gibt sie zurück

@@ -209,9 +209,10 @@ std::string BibleBackend::verseJson(const Module& m, int bookNr, int chapterNr, 
     return root.dump();
 }
 
-std::string BibleBackend::referenceLabel(const Module& m, int book, int chapter, int verse) const {
-    const Book* b = m.findBook(book);
-    return (b ? b->name : "?") + " " + std::to_string(chapter) + "," + std::to_string(verse);
+std::string BibleBackend::referenceLabel(const Module* m, int book, int chapter, int verse) const {
+    const Book* b = m ? m->findBook(book) : nullptr;
+    const std::string name = b ? b->name : canonicalBookName(book, m ? m->language : "");
+    return name + " " + std::to_string(chapter) + "," + std::to_string(verse);
 }
 
 std::string BibleBackend::bookmarksJson() const {
@@ -219,7 +220,6 @@ std::string BibleBackend::bookmarksJson() const {
     JsonValue arr = JsonValue::makeArray();
     for (const auto& bm : store_.bookmarks()) {
         JsonValue v = JsonValue::makeObject();
-        v["module"] = JsonValue::makeString(bm.module);
         v["bookName"] = JsonValue::makeString(bm.bookName);
         v["book"] = JsonValue::makeInt(bm.book);
         v["chapter"] = JsonValue::makeInt(bm.chapter);
@@ -239,7 +239,6 @@ std::string BibleBackend::notesJson(int book, int chapter, int verse) const {
         if (book > 0 && (n.book != book || n.chapter != chapter || n.verse != verse)) continue;
         JsonValue v = JsonValue::makeObject();
         v["id"] = JsonValue::makeInt(n.id);
-        v["module"] = JsonValue::makeString(n.module);
         v["bookName"] = JsonValue::makeString(n.bookName);
         v["book"] = JsonValue::makeInt(n.book);
         v["chapter"] = JsonValue::makeInt(n.chapter);
@@ -405,25 +404,23 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
                 replyStatus(replier, false, "ungültige Versangabe für Lesezeichen");
                 break;
             }
-            const std::string module = p.find("module") && !p.find("module")->asString().empty()
-                                           ? p.find("module")->asString()
-                                           : currentModule_;
             bool changed = false;
             if (message.msg_type == REQ_ADD_BOOKMARK) {
+                // übersetzungsübergreifend: nur (book, chapter, verse) ist die Identität
                 Bookmark bm;
-                bm.module = module;
                 bm.book = book;
                 bm.chapter = chapter;
                 bm.verse = verse;
-                bm.bookName = m && m->findBook(book) ? m->findBook(book)->name : "";
+                bm.bookName = m && m->findBook(book) ? m->findBook(book)->name
+                                                     : canonicalBookName(book, m ? m->language : "");
                 bm.label = p.find("label") ? p.find("label")->asString() : "";
-                if (bm.label.empty()) bm.label = referenceLabel(*m, book, chapter, verse);
+                if (bm.label.empty()) bm.label = referenceLabel(m, book, chapter, verse);
                 bm.ts = static_cast<int64_t>(std::time(nullptr));
                 store_.addBookmark(bm);
                 changed = true;
                 blog("bookmark added: " + bm.label);
             } else if (message.msg_type == REQ_REMOVE_BOOKMARK) {
-                changed = store_.removeBookmark(module, book, chapter, verse);
+                changed = store_.removeBookmark(book, chapter, verse);
                 if (changed) blog("bookmark removed: " + std::to_string(book) + " " +
                                   std::to_string(chapter) + ":" + std::to_string(verse));
             }
@@ -448,17 +445,15 @@ void BibleBackend::handleMessage(const appload::BackendReplier& replier,
                 replyStatus(replier, false, "ungültige Versangabe für Notiz");
                 break;
             }
-            const std::string module = p.find("module") && !p.find("module")->asString().empty()
-                                           ? p.find("module")->asString()
-                                           : currentModule_;
             bool changed = false;
             if (message.msg_type == REQ_ADD_NOTE) {
+                // übersetzungsübergreifend: nur (book, chapter, verse) ist die Identität
                 Note n;
-                n.module = module;
                 n.book = book;
                 n.chapter = chapter;
                 n.verse = verse;
-                n.bookName = m && m->findBook(book) ? m->findBook(book)->name : "";
+                n.bookName = m && m->findBook(book) ? m->findBook(book)->name
+                                                     : canonicalBookName(book, m ? m->language : "");
                 n.text = p.find("text") ? p.find("text")->asString() : "";
                 if (n.text.empty()) {
                     replyStatus(replier, false, "Notiztext ist leer");

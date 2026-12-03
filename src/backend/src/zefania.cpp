@@ -72,7 +72,9 @@ const char* kBookNamesEn[67] = {
     "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude",
     "Revelation"};
 
-std::string fallbackBookName(int bnumber, const std::string& language) {
+} // namespace
+
+std::string canonicalBookName(int bnumber, const std::string& language) {
     if (bnumber < 1 || bnumber > 66) return "";
     const bool english = language.size() >= 3 &&
                          (language[0] == 'E' || language[0] == 'e') &&
@@ -80,6 +82,8 @@ std::string fallbackBookName(int bnumber, const std::string& language) {
                          (language[2] == 'G' || language[2] == 'g');
     return english ? kBookNamesEn[bnumber] : kBookNamesDe[bnumber];
 }
+
+namespace {
 
 } // namespace
 
@@ -144,7 +148,7 @@ bool loadZefaniaModule(const std::string& path, Module& module, std::string* err
         book.shortName = bookNode.attr("bsname");
         if (book.name.empty() || book.shortName.empty()) {
             // Modul ohne bname/bsname (z.B. Schlachter 1951) -> Kanonischer Name
-            const std::string fallback = fallbackBookName(book.number, module.language);
+            const std::string fallback = canonicalBookName(book.number, module.language);
             if (book.name.empty()) book.name = fallback;
             if (book.shortName.empty()) book.shortName = fallback;
         }

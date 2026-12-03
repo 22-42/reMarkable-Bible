@@ -68,11 +68,12 @@ Rectangle {
 
     function pane(i) { return panes[i]; }
 
+    // Lesezeichen/Notizen sind übersetzungsübergreifend (nur book/chapter/verse)
     function paneBookmarks(i) {
         var p = panes[i], out = [];
         for (var j = 0; j < bookmarks.length; ++j) {
             var b = bookmarks[j];
-            if (b.module === p.module && b.book === p.book && b.chapter === p.chapter) out.push(b);
+            if (b.book === p.book && b.chapter === p.chapter) out.push(b);
         }
         return out;
     }
@@ -81,7 +82,7 @@ Rectangle {
         var p = panes[i], out = [];
         for (var j = 0; j < notes.length; ++j) {
             var n = notes[j];
-            if (n.module === p.module && n.book === p.book && n.chapter === p.chapter) out.push(n);
+            if (n.book === p.book && n.chapter === p.chapter) out.push(n);
         }
         return out;
     }
@@ -90,7 +91,7 @@ Rectangle {
         var p = panes[i];
         for (var j = 0; j < bookmarks.length; ++j) {
             var b = bookmarks[j];
-            if (b.module === p.module && b.book === p.book && b.chapter === p.chapter && b.verse === verse) return true;
+            if (b.book === p.book && b.chapter === p.chapter && b.verse === verse) return true;
         }
         return false;
     }
@@ -119,9 +120,14 @@ Rectangle {
         if (panes[i].module !== module) {
             selectModuleForPane(i, module, { book: book, chapter: chapter });
         } else {
-            setPane(i, { book: book, chapter: chapter, verses: [], selVerse: -1 });
-            requestChapter(i);
+            navigateCurrent(i, book, chapter);
         }
+    }
+
+    // Sprung innerhalb der aktuell geladenen Übersetzung der Pane
+    function navigateCurrent(i, book, chapter) {
+        setPane(i, { book: book, chapter: chapter, verses: [], selVerse: -1 });
+        requestChapter(i);
     }
 
     function onBookList(msg) {
@@ -444,9 +450,9 @@ Rectangle {
                         onClicked: {
                             var p = pane(root.activePane), n = p.selVerse;
                             if (root.isBookmarked(root.activePane, n)) {
-                                send(reqRemoveBookmark, { module: p.module, book: p.book, chapter: p.chapter, verse: n });
+                                send(reqRemoveBookmark, { book: p.book, chapter: p.chapter, verse: n });
                             } else {
-                                send(reqAddBookmark, { module: p.module, book: p.book, chapter: p.chapter, verse: n, label: root.verseReference(root.activePane, n) });
+                                send(reqAddBookmark, { book: p.book, chapter: p.chapter, verse: n, label: root.verseReference(root.activePane, n) });
                             }
                             verseMenu.visible = false;
                         }
@@ -527,7 +533,7 @@ Rectangle {
                             onClicked: {
                                 var p = pane(root.activePane), t = noteTarget;
                                 if (t && noteInput.text.length > 0) {
-                                    send(reqAddNote, { module: p.module, book: t.book, chapter: t.chapter, verse: t.verse, text: noteInput.text });
+                                    send(reqAddNote, { book: t.book, chapter: t.chapter, verse: t.verse, text: noteInput.text });
                                 }
                                 noteEditor.visible = false;
                             }
@@ -730,7 +736,7 @@ Rectangle {
                                 width: parent.width - 140
                                 anchors.verticalCenter: parent.verticalCenter
                                 Text { text: modelData.label; font.pointSize: 19; font.bold: true }
-                                Text { text: modelData.bookName + " " + modelData.chapter + "," + modelData.verse + " · " + modelData.module; font.pointSize: 15; color: "#666666" }
+                                Text { text: modelData.bookName + " " + modelData.chapter + "," + modelData.verse; font.pointSize: 15; color: "#666666" }
                             }
                             Rectangle {
                                 width: 110; height: 56; border.width: 1; border.color: "#999999"
@@ -740,7 +746,7 @@ Rectangle {
                                     anchors.fill: parent
                                     onClicked: {
                                         mouse.accepted = true;
-                                        root.send(reqRemoveBookmark, { module: modelData.module, book: modelData.book, chapter: modelData.chapter, verse: modelData.verse });
+                                        root.send(reqRemoveBookmark, { book: modelData.book, chapter: modelData.chapter, verse: modelData.verse });
                                     }
                                 }
                             }
@@ -749,7 +755,7 @@ Rectangle {
                             anchors.fill: parent
                             propagateComposedEvents: true
                             onClicked: {
-                                root.navigateTo(root.activePane, modelData.module, modelData.book, modelData.chapter);
+                                root.navigateCurrent(root.activePane, modelData.book, modelData.chapter);
                                 bookmarkPanel.visible = false;
                             }
                         }
@@ -814,7 +820,7 @@ Rectangle {
                             anchors.fill: parent
                             propagateComposedEvents: true
                             onClicked: {
-                                root.navigateTo(root.activePane, modelData.module, modelData.book, modelData.chapter);
+                                root.navigateCurrent(root.activePane, modelData.book, modelData.chapter);
                                 notesPanel.visible = false;
                             }
                         }

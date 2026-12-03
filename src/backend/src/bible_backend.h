@@ -79,7 +79,7 @@ private:
     std::string verseJson(const Module& m, int book, int chapter, int verse) const;
     std::string bookmarksJson() const;
     std::string notesJson(int book, int chapter, int verse) const; // book==0 -> alle Notizen
-    std::string referenceLabel(const Module& m, int book, int chapter, int verse) const;
+    std::string referenceLabel(const Module* m, int book, int chapter, int verse) const;
 };
 
 } // namespace bible
